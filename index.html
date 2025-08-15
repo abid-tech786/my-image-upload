@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>My Image Uploader</title>
+<style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
+    h2 { color: #333; }
+    input, button { padding: 10px; margin: 10px; font-size: 16px; }
+    #result { margin-top: 20px; word-wrap: break-word; }
+    a { color: blue; }
+</style>
+</head>
+<body>
+
+<h2>📤 Upload Image & Get Direct Link</h2>
+<input type="file" id="fileInput">
+<button onclick="uploadImage()">Upload</button>
+
+<div id="result"></div>
+
+<script>
+const API_KEY = "YOUR_IMGBB_API_KEY"; // ← یہاں اپنا API Key لگائیں
+
+function uploadImage() {
+    const file = document.getElementById("fileInput").files[0];
+    if (!file) {
+        alert("Please select a file!");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("image", file);
+
+    document.getElementById("result").innerHTML = "⏳ Uploading...";
+
+    fetch(`https://api.imgbb.com/1/upload?key=${API_KEY}`, {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            const link = data.data.url;
+            document.getElementById("result").innerHTML =
+                `✅ Uploaded!<br>
+                Direct Link: <a href="${link}" target="_blank">${link}</a>`;
+        } else {
+            document.getElementById("result").innerHTML = "❌ Upload failed!";
+        }
+    })
+    .catch(err => {
+        document.getElementById("result").innerHTML = "❌ Error: " + err;
+    });
+}
+</script>
+
+</body>
+</html>
